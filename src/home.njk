@@ -1,0 +1,64 @@
+---
+pagination:
+  data: langs
+  size: 1
+  alias: lang
+permalink: "/{{ lang }}/"
+layout: base.njk
+section: home
+bodyClass: home-page
+eleventyComputed:
+  altUrl: "/{{ 'en' if lang == 'pt' else 'pt' }}/"
+  ogImage: "{{ home.image }}"
+---
+{#- Landing page: words scattered around the photo (one per area + About); each word shows its GIF on hover. Edited in "Página inicial" in the CMS. -#}
+{%- set projectsUrl = "/" + lang + "/" + ("projetos" if lang == "pt" else "projects") + "/" -%}
+{%- if home.ticker_on and home["ticker_" + lang] %}
+{%- set tk = home["ticker_" + lang] %}
+<div class="ticker" style="--speed: {{ home.ticker_speed or 30 }}s">
+  {%- if home.ticker_link %}<a class="ticker-track" href="{{ home.ticker_link }}">{% else %}<p class="ticker-track">{% endif %}
+    {%- for n in range(0, 8) %}<span{% if not loop.first %} aria-hidden="true"{% endif %}>{{ tk }} ✦&nbsp;</span>{% endfor %}
+  {%- if home.ticker_link %}</a>{% else %}</p>{% endif %}
+</div>
+{%- endif %}
+<section class="landing landing-layout-{{ home.layout or 'words' }} landing--{{ home.image_position or 'left' }} landing--{{ home.image_size or 'medium' }}">
+  <div class="landing-center">
+    {%- if home.image %}<img class="landing-photo" src="{{ home.image }}" alt="Mafalda Miranda Jacinto">{% endif %}
+    <h1 class="visually-hidden">{{ home["title_" + lang] or ("tagline" | t(lang)) }}</h1>
+  </div>
+  {%- if home.layout == "list" %}
+  {#- List layout: the categories (the "words" in the editor), one per line; hovering one shows its GIF in place of the photo #}
+  <nav class="landing-list" aria-label="{{ 'Áreas' if lang == 'pt' else 'Areas' }}">
+    <ol>
+      {%- for w in home.words %}
+      {%- if w.page and w.page != "area" %}
+        {%- set href = { type: w.page } | menuUrl(lang) %}{% set label = (w.page == "projects" and ("work" | t(lang))) or (w.page | t(lang)) %}{% set count = "" %}{% set emoji = "" %}
+      {%- else %}
+        {%- set ar = w.area | area %}{% set href = projectsUrl + "?area=" + ar.id %}{% set label = ar[lang] %}{% set count = (collections.projects | inArea(ar.id)).length %}{% set emoji = ar.emoji %}
+      {%- endif %}
+      <li><a href="{{ href }}" data-preview="{{ w.gif }}">
+        <span class="ll-title">{{ label }}</span>
+        <span class="ll-areas" aria-hidden="true">{{ emoji }}</span>
+        <span class="ll-year">{{ count }}</span>
+        {%- if w.gif %}<img class="ll-gif" src="{{ w.gif }}" alt="" aria-hidden="true" loading="lazy">{% endif %}
+      </a></li>
+      {%- endfor %}
+    </ol>
+  </nav>
+  {%- else %}
+  <nav class="landing-words" aria-label="{{ 'Áreas' if lang == 'pt' else 'Areas' }}">
+    {%- for w in home.words %}
+    {#- Each word points to an area (opens Projects filtered) or to a page (about, shop, projects) #}
+    {%- if w.page and w.page != "area" %}
+      {%- set href = { type: w.page } | menuUrl(lang) %}{% set label = (w.page == "projects" and ("work" | t(lang))) or (w.page | t(lang)) %}
+    {%- else %}
+      {%- set ar = w.area | area %}{% set href = projectsUrl + "?area=" + ar.id %}{% set label = ar[lang] %}
+    {%- endif %}
+    <a class="landing-word" href="{{ href }}" style="--i: {{ loop.index0 }}">
+      <span class="landing-word-text">{{ label }}</span>
+      {%- if w.gif %}<img class="landing-gif" src="{{ w.gif }}" alt="" aria-hidden="true" decoding="async">{% endif %}
+    </a>
+    {%- endfor %}
+  </nav>
+  {%- endif %}
+</section>

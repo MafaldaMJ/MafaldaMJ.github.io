@@ -1,0 +1,19 @@
+---
+pagination:
+  data: langs
+  size: 1
+  alias: lang
+permalink: "/{{ lang }}/{{ 'projetos' if lang == 'pt' else 'projects' }}/"
+layout: base.njk
+section: work
+bodyClass: projects-page
+eleventyComputed:
+  pageTitle: "{{ 'Projetos' if lang == 'pt' else 'Projects' }}"
+  altUrl: "{{ '/en/projects/' if lang == 'pt' else '/pt/projetos/' }}"
+---
+<section class="intro">
+  <h1 class="page-title">{{ "work" | t(lang) }}</h1>
+</section>
+
+{% set items = collections.projects %}{% set filters = true %}
+{% include "work.njk" %}

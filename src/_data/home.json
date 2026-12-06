@@ -1,0 +1,45 @@
+{
+  "layout": "list",
+  "image": "/assets/media/home/cv-2.jpg",
+  "image_position": "left",
+  "image_size": "medium",
+  "title_pt": "Artista multidisciplinar, portfolio online.",
+  "title_en": "Multidisciplinary artist, online portfolio.",
+  "ticker_on": true,
+  "ticker_pt": "Boas-vindas ao meu portfolio online. Enquanto artista multidisciplinar, aqui podem encontrar projetos nas mais diversas áreas criativas.",
+  "ticker_en": "Welcome to my online portfolio. As a multidisciplinary artist, here you will find projects across a wide range of creative fields.",
+  "ticker_link": "",
+  "ticker_speed": 60,
+  "words": [
+    {
+      "page": "area",
+      "area": "performance",
+      "gif": "/assets/media/home/giphy_carebears.gif"
+    },
+    {
+      "page": "area",
+      "area": "writing",
+      "gif": "/assets/media/home/giphy-b.gif"
+    },
+    {
+      "page": "area",
+      "area": "visual-arts",
+      "gif": "/assets/media/home/giphy3.gif"
+    },
+    {
+      "page": "area",
+      "area": "film-sound",
+      "gif": "/assets/media/home/giphy_sims2.gif"
+    },
+    {
+      "page": "area",
+      "area": "design",
+      "gif": "/assets/media/home/giphy-a.gif"
+    },
+    {
+      "page": "about",
+      "area": "",
+      "gif": "/assets/media/home/giphy_sailor-moon.gif"
+    }
+  ]
+}

@@ -1,0 +1,641 @@
+# Pages CMS (https://app.pagescms.org) — the visual editor for this site.
+# Every save here is a commit on GitHub, and the site rebuilds itself in ~1–2 minutes.
+
+media:
+  input: src/assets/media
+  output: /assets/media
+
+content:
+  # ---------------------------------------------------------------- PROJECTS
+  - name: projects
+    label: Projetos / Projects
+    type: collection
+    path: src/projects
+    filename: "{primary}.md"
+    exclude: [projects.json]
+    view:
+      fields: [title, year, areas, collab]
+      primary: title
+      sort: [year, title]
+      search: [title, title_pt]
+      default:
+        sort: year
+        order: desc
+    fields:
+      - name: title
+        label: Título (EN / principal)
+        type: string
+        required: true
+      - name: title_pt
+        label: Título em PT (só se for diferente)
+        type: string
+      - name: year
+        label: Ano (início)
+        description: Ex. 2024. É este ano (ou o ano final) que define o lugar do projeto na linha do tempo.
+        type: number
+        required: true
+        options: { min: 2000, max: 2100 }
+      - name: year_end
+        label: Ano final (opcional, para projetos de vários anos)
+        type: number
+      - name: ongoing
+        label: Em curso / ongoing
+        type: boolean
+      - name: areas
+        label: Áreas
+        description: Escolhe uma ou mais. O projeto aparece em todos os filtros escolhidos. Para criar uma área nova, vai a "Áreas".
+        type: reference
+        required: true
+        options:
+          collection: areas
+          multiple: true
+          value: "{fields.id}"
+          label: "{fields.pt}"
+          search: pt,en,id
+      - name: collab
+        label: Colaboração (aparece no filtro "Colaborações")
+        type: boolean
+      - name: shop
+        label: "Também à venda — aparece no fim da Loja como cartão (para um artigo com preço e slideshow, cria-o em Loja)"
+        type: boolean
+      - name: hidden
+        label: Esconder do site (rascunho)
+        type: boolean
+      - name: role_en
+        label: Função (EN) — ex. Performance Co-creator
+        type: string
+      - name: role_pt
+        label: Função (PT) — ex. Co-criadora
+        type: string
+      - name: cover
+        label: Imagem de capa
+        description: A imagem do cartão na página inicial. Pode ser um GIF!
+        type: image
+        required: true
+      - name: cover_hover
+        label: GIF animado do cartão (opcional)
+        description: Se escolheres um GIF, ele toca sozinho no cartão da página inicial. Ao passar o rato, a imagem fica vermelha.
+        type: image
+      - name: mockup
+        label: Estilo das imagens da galeria
+        description: "Com \"Fundo cinzento\", cada desenho que carregares aparece automaticamente num fundo cinzento claro com sombra. Os GIFs ficam como estão."
+        type: select
+        options:
+          values:
+            - { value: none, label: "Imagem tal como é" }
+            - { value: grey, label: "Fundo cinzento claro (mockup)" }
+            - { value: frame, label: "Emoldurado numa parede" }
+            - { value: tape, label: "Colado na parede com fita" }
+      - name: gallery
+        label: Galeria
+        description: Acrescenta, apaga ou arrasta as imagens para mudar a ordem.
+        type: image
+        list: true
+      - name: photo_credits
+        label: Créditos das fotografias
+        type: string
+      - name: videos
+        label: Vídeos e áudio (links YouTube, Vimeo ou SoundCloud)
+        description: Cola o link normal do vídeo, ex. https://www.youtube.com/watch?v=...
+        type: string
+        list: true
+      - name: body_pt
+        label: Texto (PT)
+        type: rich-text
+        options:
+          format: markdown
+      - name: body_en
+        label: Text (EN)
+        type: rich-text
+        options:
+          format: markdown
+      - name: info_pt
+        label: Ficha artística, datas, imprensa (PT)
+        type: rich-text
+        options:
+          format: markdown
+      - name: info_en
+        label: Credits, dates, press (EN)
+        type: rich-text
+        options:
+          format: markdown
+      - name: review
+        label: Nota de revisão (só visível na pré-visualização local — apaga quando estiver revisto)
+        type: string
+
+  # ---------------------------------------------------------------- AREAS
+  - name: areas
+    label: Áreas artísticas
+    type: collection
+    path: src/_areas
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [pt, en, emoji, order]
+      primary: id
+      sort: [order, pt]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: id
+        label: Identificador
+        description: "Uma palavra curta sem espaços nem acentos, ex. teatro. Não mudes depois de criada: os projetos guardam este identificador."
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9-]+$"
+          message: Só letras minúsculas sem acentos, números e hífens.
+      - name: pt
+        label: Nome (PT)
+        type: string
+        required: true
+      - name: en
+        label: Name (EN)
+        type: string
+        required: true
+      - name: slug_pt
+        label: Endereço em PT (ex. artes-visuais → /pt/area/artes-visuais/)
+        type: string
+      - name: slug_en
+        label: Address in EN (ex. visual-arts → /en/area/visual-arts/)
+        type: string
+      - name: emoji
+        label: Emoji
+        type: string
+      - name: order
+        label: Ordem (1 = primeira nos filtros)
+        type: number
+
+  # ---------------------------------------------------------------- MENU
+  - name: menu
+    label: Menu
+    type: file
+    path: src/_data/menu.json
+    fields:
+      - name: items
+        label: Itens do menu (arrasta para mudar a ordem)
+        description: O botão PT/EN aparece sempre no fim.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{index}. {label_pt}"
+        fields:
+          - name: label_pt
+            label: Texto (PT)
+            type: string
+            required: true
+          - name: label_en
+            label: Text (EN)
+            type: string
+            required: true
+          - name: type
+            label: Leva para…
+            type: select
+            required: true
+            options:
+              values:
+                - { value: home, label: Página inicial }
+                - { value: projects, label: Projetos (todos) }
+                - { value: area, label: "Uma área (escolhe abaixo)" }
+                - { value: about, label: Sobre }
+                - { value: shop, label: Loja }
+                - { value: page, label: "Uma página extra (escolhe abaixo)" }
+                - { value: link, label: "Um link externo (escreve abaixo)" }
+          - name: area
+            label: Área (só se escolheste "Uma área")
+            type: reference
+            options:
+              collection: areas
+              value: "{fields.id}"
+              label: "{fields.pt}"
+          - name: page
+            label: Página extra (só se escolheste "Uma página extra")
+            type: reference
+            options:
+              collection: pages
+          - name: url
+            label: Link externo (só se escolheste "Um link externo"), ex. https://…
+            type: string
+
+  # ---------------------------------------------------------------- EXTRA PAGES
+  - name: pages
+    label: Páginas extra
+    type: collection
+    path: src/pages
+    filename: "{primary}.md"
+    exclude: [pages.json]
+    view:
+      fields: [title_pt, slug_pt]
+      primary: title_pt
+    fields:
+      - name: title_pt
+        label: Título (PT)
+        type: string
+        required: true
+      - name: title_en
+        label: Title (EN)
+        type: string
+      - name: slug_pt
+        label: Endereço em PT (ex. exposicoes → /pt/exposicoes/)
+        description: Sem espaços nem acentos. Não pode ser projetos, sobre, loja ou area.
+        type: string
+        required: true
+        pattern:
+          regex: "^[a-z0-9-]+$"
+          message: Só letras minúsculas sem acentos, números e hífens.
+      - name: slug_en
+        label: Address in EN (ex. exhibitions → /en/exhibitions/)
+        type: string
+        pattern:
+          regex: "^[a-z0-9-]*$"
+          message: Only lowercase letters, numbers and hyphens.
+      - name: hidden
+        label: Esconder do site (rascunho)
+        type: boolean
+      - name: image
+        label: Imagem principal (opcional)
+        type: image
+      - name: body_pt
+        label: Texto (PT)
+        type: rich-text
+        options:
+          format: markdown
+      - name: body_en
+        label: Text (EN)
+        type: rich-text
+        options:
+          format: markdown
+      - name: videos
+        label: Vídeos e áudio (links YouTube, Vimeo ou SoundCloud)
+        description: Cola o link normal, ex. https://www.youtube.com/watch?v=...
+        type: string
+        list: true
+      - name: gallery
+        label: Galeria (opcional — arrasta para mudar a ordem)
+        type: image
+        list: true
+
+  # ---------------------------------------------------------------- SHOP
+  - name: shop
+    label: Loja / Shop
+    type: collection
+    path: src/shop
+    filename: "{primary}.md"
+    exclude: [shop.json]
+    view:
+      fields: [title, price, order]
+      primary: title
+      sort: [order, title]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Nome (EN / principal)
+        type: string
+        required: true
+      - name: title_pt
+        label: Nome em PT (só se for diferente)
+        type: string
+      - name: kind_pt
+        label: Tipo (PT) — ex. T-shirt, Agenda
+        type: string
+      - name: kind_en
+        label: Kind (EN)
+        type: string
+      - name: price
+        label: Preço — ex. 12,50 €
+        description: Um preço único. Se o preço muda com o tamanho, deixa vazio e usa "Preços por tamanho".
+        type: string
+      - name: prices
+        label: Preços por tamanho (opcional)
+        description: "Ex. A5 → 5 €, A4 → 10 €, A3 → 20 €. Acrescenta, apaga ou arrasta para mudar a ordem."
+        type: object
+        list:
+          collapsible:
+            summary: "{label} — {price}"
+        fields:
+          - name: label
+            label: Tamanho / opção (ex. A4)
+            type: string
+          - name: price
+            label: Preço (ex. 10 €)
+            type: string
+      - name: order
+        label: Ordem na loja (1 = primeiro)
+        type: number
+      - name: hidden
+        label: Esconder da loja (esgotado / rascunho)
+        type: boolean
+      - name: project
+        label: Projeto relacionado (opcional — mostra o link "Ver projeto")
+        type: reference
+        options:
+          collection: projects
+          label: "{fields.title}"
+          search: title,title_pt
+      - name: cover
+        label: Imagem principal
+        type: image
+      - name: mockup
+        label: Estilo das imagens da galeria
+        description: "Com \"Fundo cinzento\", cada desenho que carregares aparece automaticamente num fundo cinzento claro com sombra. Os GIFs ficam como estão."
+        type: select
+        options:
+          values:
+            - { value: none, label: "Imagem tal como é" }
+            - { value: grey, label: "Fundo cinzento claro (mockup)" }
+            - { value: frame, label: "Emoldurado numa parede" }
+            - { value: tape, label: "Colado na parede com fita" }
+      - name: gallery
+        label: Imagens do slideshow (arrasta para mudar a ordem)
+        type: image
+        list: true
+      - name: body_pt
+        label: Descrição (PT)
+        type: rich-text
+        options:
+          format: markdown
+      - name: body_en
+        label: Description (EN)
+        type: rich-text
+        options:
+          format: markdown
+      - name: review
+        label: Nota de revisão
+        type: string
+
+  # ---------------------------------------------------------------- ABOUT
+  - name: about
+    label: Sobre & contactos / About
+    type: file
+    path: src/_data/about.json
+    fields:
+      - name: bio_pt
+        label: Biografia (PT)
+        type: rich-text
+        options:
+          format: markdown
+      - name: bio_en
+        label: Bio (EN)
+        type: rich-text
+        options:
+          format: markdown
+      - name: portrait
+        label: Retrato
+        type: image
+      - name: email
+        label: Email
+        type: string
+      - name: links
+        label: Redes
+        type: object
+        list: true
+        fields:
+          - { name: label, label: "Nome (Instagram, YouTube, Behance, Vimeo, TikTok, LinkedIn ou Facebook mostram o seu ícone; outro nome mostra um ícone de link)", type: string }
+          - { name: handle, label: Utilizador, type: string }
+          - { name: url, label: Link, type: string }
+      - name: press
+        label: Imprensa
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Título, type: string }
+          - { name: url, label: Link, type: string }
+
+
+  # ---------------------------------------------------------------- HOME (landing page)
+  - name: home
+    label: Página inicial / Home
+    type: file
+    path: src/_data/home.json
+    fields:
+      - name: layout
+        label: Disposição da página inicial
+        type: select
+        options:
+          values:
+            - { value: list, label: "Categorias em linhas ao lado da imagem" }
+            - { value: words, label: "Palavras espalhadas com GIFs" }
+      - name: image
+        label: Imagem central
+        description: A fotografia no meio da página de entrada.
+        type: image
+      - name: image_position
+        label: Posição da imagem
+        type: select
+        options:
+          values:
+            - { value: left, label: "À esquerda (palavras à direita)" }
+            - { value: right, label: "À direita (palavras à esquerda)" }
+            - { value: center, label: "Ao centro (palavras à volta)" }
+      - name: image_size
+        label: Tamanho da foto e dos GIFs (à esquerda)
+        description: Os GIFs aparecem no lugar da foto, por isso têm sempre o mesmo tamanho.
+        type: select
+        options:
+          values:
+            - { value: small, label: Pequena }
+            - { value: medium, label: Média }
+            - { value: large, label: Grande }
+            - { value: xlarge, label: Muito grande }
+      - name: title_pt
+        label: Frase de apresentação (PT) — não aparece na página, só para o Google e leitores de ecrã
+        type: string
+      - name: title_en
+        label: Presentation line (EN) — hidden, for Google and screen readers
+        type: string
+      - name: ticker_on
+        label: Mostrar texto em movimento no topo
+        type: boolean
+      - name: ticker_pt
+        label: Texto em movimento (PT)
+        description: "Ex.: anunciar uma exposição, um livro novo, uma performance…"
+        type: string
+      - name: ticker_en
+        label: Moving text (EN)
+        type: string
+      - name: ticker_link
+        label: Link do texto em movimento (opcional)
+        description: "Ex.: /pt/projetos/endland/ ou https://…"
+        type: string
+      - name: ticker_speed
+        label: Velocidade (segundos por volta — mais alto = mais lento)
+        description: Atual 30
+        type: number
+        options: { min: 5, max: 120 }
+      - name: words
+        label: Palavras à volta da imagem (cada uma mostra um GIF ao passar o rato)
+        description: Até 6 palavras, pela ordem — 1 cima-esquerda, 2 cima-direita, 3 meio-esquerda, 4 meio-direita, 5 baixo-esquerda, 6 baixo-direita.
+        type: object
+        list: true
+        fields:
+          - name: page
+            label: Leva para…
+            type: select
+            options:
+              values:
+                - { value: area, label: "Uma área (escolhe abaixo) — abre os projetos dessa área" }
+                - { value: about, label: Sobre }
+                - { value: projects, label: Projetos (todos) }
+                - { value: shop, label: Loja }
+          - name: area
+            label: Área (só se escolheste "Uma área")
+            type: reference
+            options:
+              collection: areas
+              value: "{fields.id}"
+              label: "{fields.pt}"
+          - name: gif
+            label: GIF
+            type: image
+
+
+  # ---------------------------------------------------------------- DESIGN
+  - name: design
+    label: Design do site (cores, fontes, tamanhos, imagens)
+    type: file
+    path: src/_data/design.json
+    fields:
+      - name: emoji_logo
+        label: Emoji ao lado do nome (no topo)
+        description: "Atual 🕳️🦆 — podes pôr um, vários ou deixar vazio. Os emojis das áreas mudam-se em \"Áreas artísticas\"."
+        type: string
+      - name: emoji_all
+        label: Emoji do filtro "Tudo"
+        type: string
+      - name: emoji_collab
+        label: Emoji de "Colaborações"
+        type: string
+      - name: accent
+        label: Cor principal
+        description: "Código hexadecimal, ex. #e81717 (vermelho atual). Muda títulos, menus, botões, linhas e o efeito ao passar o rato."
+        type: string
+        pattern:
+          regex: "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+          message: "Usa o formato #rrggbb, ex. #e81717"
+      - name: title_font
+        label: Fonte principal (títulos e menus)
+        type: select
+        options:
+          values:
+            - { value: vcr, label: VCR OSD Mono }
+            - { value: satoshi, label: Satoshi }
+            - { value: satoshi-black, label: Satoshi Black }
+            - { value: system, label: Sem serifa do sistema }
+            - { value: serif, label: Serifa (Georgia) }
+            - { value: custom, label: "A minha fonte (carregar ficheiro abaixo)" }
+      - name: title_font_file
+        label: Ficheiro da fonte principal (só se escolheste "A minha fonte")
+        description: .woff2, .woff, .otf ou .ttf
+        type: file
+      - name: text_font
+        label: Fonte secundária (texto)
+        type: select
+        options:
+          values:
+            - { value: satoshi, label: Satoshi }
+            - { value: vcr, label: VCR OSD Mono }
+            - { value: system, label: Sem serifa do sistema }
+            - { value: serif, label: Serifa (Georgia) }
+            - { value: custom, label: "A minha fonte (carregar ficheiro abaixo)" }
+      - name: text_font_file
+        label: Ficheiro da fonte secundária (só se escolheste "A minha fonte")
+        description: .woff2, .woff, .otf ou .ttf
+        type: file
+      - name: text_weight
+        label: Peso do texto
+        type: select
+        options:
+          values:
+            - { value: "300", label: Light }
+            - { value: "400", label: Regular }
+            - { value: "500", label: Medium }
+            - { value: "700", label: Bold }
+      - name: text_size
+        label: Tamanho do texto (pt)
+        description: Atual 10
+        type: number
+        options: { min: 7, max: 20 }
+      - name: page_title_size
+        label: Tamanho dos títulos das páginas (px)
+        description: Títulos de Projetos, Sobre, Loja, cada projeto e a frase da página inicial. Atual 40
+        type: number
+        options: { min: 16, max: 140 }
+      - name: intro_size
+        label: Tamanho das introduções (px)
+        description: Atual 17
+        type: number
+        options: { min: 10, max: 60 }
+      - name: card_title_size
+        label: Tamanho dos títulos dos cartões de projeto (px)
+        description: Atual 17
+        type: number
+        options: { min: 10, max: 40 }
+      - name: menu_size
+        label: Tamanho do menu (px)
+        description: Atual 20 (o nome no topo fica 30% maior)
+        type: number
+        options: { min: 12, max: 36 }
+      - name: home_word_size
+        label: Tamanho das categorias na página inicial (px)
+        description: "Performance, Artes Visuais, Sobre… Atual 24. Mais alto = letras maiores."
+        type: number
+        options: { min: 10, max: 60 }
+      - name: ticker_size
+        label: Tamanho do texto em movimento (px)
+        description: Atual 11
+        type: number
+        options: { min: 8, max: 30 }
+      - name: card_shape
+        label: Formato das imagens dos projetos
+        type: select
+        options:
+          values:
+            - { value: "4 / 3", label: Horizontal (4:3) }
+            - { value: "1 / 1", label: Quadrado }
+            - { value: "3 / 4", label: Vertical (3:4) }
+            - { value: "16 / 9", label: Panorâmico (16:9) }
+            - { value: auto, label: Formato original de cada imagem }
+      - name: card_columns
+        label: Colunas da grelha de projetos (computador)
+        type: select
+        options:
+          values: ["2", "3", "4", "5", "6"]
+      - name: phone_columns
+        label: Colunas da grelha de projetos (telemóvel)
+        type: select
+        options:
+          values:
+            - { value: "1", label: "1 (imagens grandes)" }
+            - { value: "2", label: "2 (mais projetos por ecrã)" }
+      - name: image_corners
+        label: Cantos arredondados das imagens (px)
+        description: 0 = cantos retos. Atual 14
+        type: number
+        options: { min: 0, max: 60 }
+      - name: card_tilt
+        label: Imagens dos projetos ligeiramente inclinadas (desligado = direitas)
+        type: boolean
+      - name: red_hover
+        label: Imagens ficam da cor principal ao passar o rato
+        type: boolean
+      - name: protect_images
+        label: Dificultar o download das imagens
+        description: Desativa o clique direito "Guardar imagem", arrastar imagens e o toque longo no telemóvel. Não impede capturas de ecrã.
+        type: boolean
+      - name: gallery_layout
+        label: Disposição das galerias nos projetos
+        type: select
+        options:
+          values:
+            - { value: masonry, label: "Mosaico (cada imagem no seu formato)" }
+            - { value: grid, label: "Grelha (todas com o mesmo formato)" }
+            - { value: stack, label: "Uma por linha (grandes)" }
+      - name: gallery_columns
+        label: Colunas das galerias
+        type: select
+        options:
+          values: ["1", "2", "3", "4", "5"]

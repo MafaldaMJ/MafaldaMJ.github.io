@@ -1,0 +1,18 @@
+{#- One project card. Needs: p (project), lang. -#}
+{%- set d = p.data -%}
+<li class="card"{% if anchor %} id="{{ anchor }}"{% endif %} data-areas="{{ d.areas | join(' ') }}" data-collab="{{ 'yes' if d.collab else 'no' }}" data-year="{{ d.year_end or d.year }}">
+  <a href="{{ p.fileSlug | projectUrl(lang) }}">
+    <figure class="card-media"
+      {%- if d.cover_hover %} data-hover="{{ d.cover_hover }}"{% endif %}>
+      <img src="{{ d.cover }}" alt="" loading="lazy" decoding="async">
+    </figure>
+    <div class="card-text">
+      <h3 class="card-title">{{ d | title(lang) }}</h3>
+      <p class="card-meta">
+        <span class="card-year">{{ d | years(lang) }}</span>
+        {%- for a in d.areas %}<span class="chip-mini">{{ (a | area)[lang] }}</span>{% endfor %}
+        {%- if d.collab %}<span class="chip-mini chip-collab">{{ "collab" | t(lang) }}</span>{% endif %}
+      </p>
+    </div>
+  </a>
+</li>

@@ -1,0 +1,30 @@
+{#- The chronological work view (grid + list). Needs: items (projects), lang, filters (bool). -#}
+{%- set years = items | yearsOf -%}
+{% if filters %}
+<div class="toolbar">
+  <div class="filters" role="group" aria-label="{{ 'Filtrar por área' if lang == 'pt' else 'Filter by area' }}">
+    <button type="button" class="chip" data-area="all" aria-pressed="true">{{ design.emoji_all if design.emoji_all is defined else "✨" }} {{ "all" | t(lang) }}</button>
+    {%- for a in areaList %}
+    <button type="button" class="chip" data-area="{{ a.id }}" aria-pressed="false"><span aria-hidden="true">{{ a.emoji }}</span> {{ a[lang] }}</button>
+    {%- endfor %}
+    <button type="button" class="chip chip-collab" data-collab-toggle aria-pressed="false"><span aria-hidden="true">{{ design.emoji_collab if design.emoji_collab is defined else "🤝" }}</span> {{ "collabs" | t(lang) }}</button>
+  </div>
+  {% include "view-icons.njk" %}
+</div>
+{% endif %}
+
+<div class="work" data-view-target="grid">
+  <nav class="year-rail" aria-label="{{ 'years' | t(lang) }}">
+    <ol>
+      {%- for y in years %}<li><a href="#y{{ y }}" data-year-link="{{ y }}">{{ y }}</a></li>{% endfor %}
+    </ol>
+  </nav>
+
+  <div class="years">
+    {#- One continuous grid, newest first. The first card of each year carries the anchor the year menu jumps to. #}
+    <ul class="cards">
+      {%- for y in years %}{% for p in items | byGroupYear(y) %}{% set anchor = ("y" + y) if loop.first else "" %}{% include "card.njk" %}{% endfor %}{% endfor %}
+    </ul>
+    <p class="empty" hidden>{{ "nothing" | t(lang) }}</p>
+  </div>
+</div>

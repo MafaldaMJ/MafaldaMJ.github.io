@@ -1,0 +1,24 @@
+---
+permalink: /index.html
+---
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <title>Mafalda Miranda Jacinto</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="alternate" hreflang="pt" href="/pt/">
+  <link rel="alternate" hreflang="en" href="/en/">
+  <link rel="canonical" href="/pt/">
+  <script>
+    // Send visitors to the language they chose before, otherwise to their browser's language.
+    var saved = localStorage.getItem("lang");
+    var lang = saved || ((navigator.language || "").toLowerCase().indexOf("pt") === 0 ? "pt" : "en");
+    location.replace("/" + lang + "/" + location.hash);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=/pt/"></noscript>
+</head>
+<body>
+  <p><a href="/pt/">Português</a> · <a href="/en/">English</a></p>
+</body>
+</html>

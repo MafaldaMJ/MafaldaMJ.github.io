@@ -1,0 +1,65 @@
+---
+pagination:
+  data: langs
+  size: 1
+  alias: lang
+permalink: "/{{ lang }}/{{ 'loja' if lang == 'pt' else 'shop' }}/"
+layout: base.njk
+section: shop
+bodyClass: shop-page
+eleventyComputed:
+  pageTitle: "{{ 'Loja' if lang == 'pt' else 'Shop' }}"
+  altUrl: "{{ '/en/shop/' if lang == 'pt' else '/pt/loja/' }}"
+---
+<section class="intro">
+  <h1 class="page-title">{{ "shop" | t(lang) }}</h1>
+  <p class="tagline">{{ "shopIntro" | t(lang) }}</p>
+</section>
+
+<div class="shop-toolbar">{% include "view-icons.njk" %}</div>
+
+{#- Each item: a slideshow of all its photos, then name, kind, price, details and the order button.
+    Grid = cards side by side; List = one item per line. -#}
+<ul class="shop-grid" data-shop-view="grid">
+  {%- for item in collections.shopItems %}{% set d = item.data %}{% set imgs = d.gallery if (d.gallery and d.gallery.length) else [d.cover] %}
+  <li class="shop-card">
+    <div class="slides-wrap">
+      <div class="slides" tabindex="0" aria-label="{{ d | title(lang) }} — {{ imgs.length }} {{ 'imagens' if lang == 'pt' else 'images' }}">
+        {%- for img in imgs %}<img src="{{ img | mockup(d.mockup) }}" alt="{{ d | title(lang) }} — {{ 'photo' | t(lang) }} {{ loop.index }}" loading="lazy" decoding="async">{% endfor %}
+      </div>
+      {%- if imgs.length > 1 %}
+      <button type="button" class="slide-btn prev" aria-label="{{ 'prev' | t(lang) }}">←</button>
+      <button type="button" class="slide-btn next" aria-label="{{ 'next' | t(lang) }}">→</button>
+      <div class="slide-dots" aria-hidden="true">{% for img in imgs %}<span{% if loop.first %} class="on"{% endif %}></span>{% endfor %}</div>
+      {%- endif %}
+    </div>
+    <div class="shop-info">
+      <p class="shop-kind">{{ d | pick("kind", lang) }}</p>
+      <h2 class="shop-title">{{ d | title(lang) }}</h2>
+      {%- if d | pick("body", lang) %}
+      <details class="shop-details"><summary>{{ "details" | t(lang) }}</summary><div class="prose">{{ d | pick("body", lang) | md | safe }}</div></details>
+      {%- endif %}
+      {%- if d.project %}<a class="shop-project" href="{{ d.project | refSlug | projectUrl(lang) }}">{{ "seeProject" | t(lang) }} →</a>{% endif %}
+    </div>
+    <div class="shop-buy">
+      {%- if d.prices and d.prices.length %}
+      <ul class="shop-prices">{% for o in d.prices %}<li><span>{{ o.label }}</span> <b>{{ o.price }}</b></li>{% endfor %}</ul>
+      {%- elif d.price %}
+      <p class="shop-price">{{ d.price }}</p>
+      {%- endif %}
+      <a class="shop-order" href="mailto:{{ about.email }}?subject={{ (d | title(lang)) | urlencode }}">{{ "order" | t(lang) }} →</a>
+    </div>
+  </li>
+  {%- endfor %}
+</ul>
+
+{%- set extras = [] %}
+{%- for p in collections.projects %}{% if p.data.shop %}{% set extras = (extras.push(p), extras) %}{% endif %}{% endfor %}
+{%- if extras.length %}
+<section class="also">
+  <h2 class="label">{{ "alsoAvailable" | t(lang) }}</h2>
+  <ul class="cards">
+    {%- for p in extras %}{% include "card.njk" %}{% endfor %}
+  </ul>
+</section>
+{%- endif %}

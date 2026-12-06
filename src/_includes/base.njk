@@ -1,0 +1,65 @@
+{%- set other = lang | otherLang -%}
+<!DOCTYPE html>
+<html lang="{{ 'pt-PT' if lang == 'pt' else 'en' }}" class="{{ design | designClasses }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if pageTitle %}{{ pageTitle }} — {% endif %}{{ site.name }}</title>
+  <meta name="description" content="{{ pageDescription or site.description[lang] }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦆</text></svg>">
+  {%- if altUrl %}
+  <link rel="alternate" hreflang="{{ lang }}" href="{{ page.url | absolute(site.url) }}">
+  <link rel="alternate" hreflang="{{ other }}" href="{{ altUrl | absolute(site.url) }}">
+  {%- endif %}
+  <meta property="og:title" content="{{ pageTitle or site.name }}">
+  <meta property="og:description" content="{{ pageDescription or site.description[lang] }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ page.url | absolute(site.url) }}">
+  {%- if ogImage %}<meta property="og:image" content="{{ ogImage | absolute(site.url) }}">{% endif %}
+  <link rel="preload" href="/assets/fonts/VCR-OSD-Mono.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+  <style>/* Design settings from the editor (src/_data/design.json) */
+{{ design | designCss | safe }}</style>
+  <script>
+    // Calm mode is remembered between visits; set it before paint to avoid a flash of animation.
+    if (localStorage.getItem("calm") === "1") document.documentElement.classList.add("calm");
+  </script>
+</head>
+<body class="{{ bodyClass }}">
+  <a class="skip" href="#main">{{ "Saltar para o conteúdo" if lang == "pt" else "Skip to content" }}</a>
+  <header class="site-header">
+    <a class="logo" href="/{{ lang }}/" aria-label="{{ site.name }}">
+      <span class="logo-name">Mafalda Miranda Jacinto</span>
+      <span class="logo-duck" aria-hidden="true">{{ design.emoji_logo if design.emoji_logo is defined else "🕳️🦆" }}</span>
+    </a>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
+    <nav class="main-nav" id="main-nav" aria-label="{{ 'Principal' if lang == 'pt' else 'Main' }}">
+      {#- Menu items come from src/_data/menu.json ("Menu" in the CMS) #}
+      {%- for m in menu.items %}
+      {%- set href = m | menuUrl(lang, collections.extraPages) %}
+      {%- set current = (href == page.url) or (m.type == "projects" and section == "work") or (m.type == "about" and section == "about") or (m.type == "shop" and section == "shop") %}
+      <a href="{{ href }}"{% if current %} aria-current="page"{% endif %}{% if m.type == "link" %} target="_blank" rel="noopener"{% endif %}>{{ m["label_" + lang] or m.label_pt or m.label_en }}</a>
+      {%- endfor %}
+      <a class="lang-switch" href="{{ altUrl or ('/' + other + '/') }}" hreflang="{{ other }}" lang="{{ other }}" data-lang-switch="{{ other }}">
+        <span class="{{ 'on' if lang == 'pt' }}">PT</span>/<span class="{{ 'on' if lang == 'en' }}">EN</span>
+        <span class="visually-hidden">— {{ "lang" | t(lang) }}</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="main">
+    {{ content | safe }}
+  </main>
+
+  <footer class="site-footer">
+    <p>© {{ year }} Mafalda Miranda Jacinto · <a href="mailto:{{ about.email }}">{{ about.email }}</a>
+      {%- for l in about.links %} · <a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>{% endfor %}</p>
+    <button class="calm-toggle" type="button" aria-pressed="false" data-calm>
+      <span aria-hidden="true">🐌</span> {{ "calm" | t(lang) }}
+    </button>
+  </footer>
+
+  <div class="duck-lane" aria-hidden="true"><span class="duck">🦆</span></div>
+  <script src="/js/site.js" defer></script>
+</body>
+</html>

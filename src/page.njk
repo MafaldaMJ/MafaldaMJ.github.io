@@ -1,0 +1,47 @@
+---
+pagination:
+  data: collections.extraPages
+  size: 1
+  alias: entry
+permalink: "/{{ entry.lang }}/{{ entry.slug }}/"
+layout: base.njk
+section: page
+bodyClass: extra-page
+eleventyComputed:
+  lang: "{{ entry.lang }}"
+  pageTitle: "{{ entry.page.data['title_' + entry.lang] or entry.page.data.title_pt }}"
+  ogImage: "{{ entry.page.data.image }}"
+  altUrl: "/{{ 'en' if entry.lang == 'pt' else 'pt' }}/{{ entry.altSlug }}/"
+---
+{#- An extra page made in the CMS ("Páginas extra"): title, optional image, text and gallery. -#}
+{%- set d = entry.page.data -%}
+<article class="project">
+  <header class="project-head">
+    <h1 class="page-title">{{ d["title_" + lang] or d.title_pt or d.title_en }}</h1>
+  </header>
+  <div class="project-body{% if not d.image %} no-cover{% endif %}">
+    <div class="prose">{{ (d["body_" + lang] or d.body_pt or d.body_en) | md | safe }}</div>
+    {%- if d.image %}<figure class="project-cover"><img src="{{ d.image }}" alt="" data-zoom></figure>{% endif %}
+  </div>
+  {%- if d.videos and d.videos.length %}
+  <section class="project-videos" aria-label="{{ 'videos' | t(lang) }}">
+    {%- for v in d.videos %}
+    {%- if v | isAudio %}<iframe class="audio" src="{{ v }}" title="audio {{ loop.index }}" loading="lazy" allow="autoplay"></iframe>
+    {%- else %}<div class="video"><iframe src="{{ v | videoEmbed }}" title="video {{ loop.index }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>{% endif %}
+    {%- endfor %}
+  </section>
+  {%- endif %}
+  {%- if d.gallery and d.gallery.length %}
+  <section class="gallery" aria-label="{{ 'photos' | t(lang) }}">
+    {%- for img in d.gallery %}
+    <button type="button" class="gallery-item" data-zoom-src="{{ img }}" aria-label="{{ loop.index }}/{{ d.gallery.length }}"><img src="{{ img }}" alt="" loading="lazy" decoding="async"></button>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+</article>
+<dialog class="lightbox">
+  <img alt="">
+  <button type="button" class="lb-prev" aria-label="{{ 'prev' | t(lang) }}">←</button>
+  <button type="button" class="lb-next" aria-label="{{ 'next' | t(lang) }}">→</button>
+  <button type="button" class="lb-close" aria-label="{{ 'close' | t(lang) }}">✕</button>
+</dialog>

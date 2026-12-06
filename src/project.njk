@@ -1,0 +1,80 @@
+---
+pagination:
+  data: collections.projectPages
+  size: 1
+  alias: entry
+permalink: "{{ entry.slug | projectUrl(entry.lang) }}"
+layout: base.njk
+section: work
+bodyClass: project-page
+eleventyComputed:
+  lang: "{{ entry.lang }}"
+  pageTitle: "{{ entry.project.data | title(entry.lang) }}"
+  ogImage: "{{ entry.project.data.cover }}"
+  altUrl: "{{ entry.slug | projectUrl('en' if entry.lang == 'pt' else 'pt') }}"
+---
+{%- set d = entry.project.data -%}
+<article class="project">
+  <header class="project-head">
+    <p class="crumbs"><a href="/{{ lang }}/{{ 'projetos' if lang == 'pt' else 'projects' }}/#y{{ d.year_end or d.year }}">← {{ "back" | t(lang) }}</a></p>
+    <h1 class="page-title">{{ d | title(lang) }}</h1>
+    <p class="project-meta">
+      <span class="project-year">{{ d | years(lang) }}</span>
+      {%- if d | pick("role", lang) %}<span class="project-role">{{ d | pick("role", lang) }}</span>{% endif %}
+    </p>
+    <p class="project-areas">
+      {%- for a in d.areas %}{% set ar = a | area %}<a class="chip" href="{{ a | areaUrl(lang) }}"><span aria-hidden="true">{{ ar.emoji }}</span> {{ ar[lang] }}</a>{% endfor %}
+      {%- if d.collab %}<span class="chip chip-collab"><span aria-hidden="true">{{ design.emoji_collab if design.emoji_collab is defined else "🤝" }}</span> {{ "collab" | t(lang) }}</span>{% endif %}
+    </p>
+    {%- if preview and d.review %}<p class="draft-badge">✏️ {{ "draft" | t(lang) }}: {{ d.review }}</p>{% endif %}
+  </header>
+
+  <div class="project-body">
+    <div class="prose">{{ d | pick("body", lang) | md | safe }}</div>
+    {%- if d.cover %}
+    <figure class="project-cover"><img src="{{ d.cover }}" alt="{{ d | title(lang) }}" data-zoom></figure>
+    {%- endif %}
+  </div>
+
+  {%- if d.videos and d.videos.length %}
+  <section class="project-videos" aria-label="{{ 'videos' | t(lang) }}">
+    {%- for v in d.videos %}
+    {%- if v | isAudio %}
+    <iframe class="audio" src="{{ v }}" title="{{ d | title(lang) }} — audio {{ loop.index }}" loading="lazy" allow="autoplay"></iframe>
+    {%- else %}
+    <div class="video"><iframe src="{{ v | videoEmbed }}" title="{{ d | title(lang) }} — video {{ loop.index }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+    {%- endif %}
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  {%- if d.gallery and d.gallery.length %}
+  <section class="gallery" aria-label="{{ 'photos' | t(lang) }}">
+    {%- for img in d.gallery %}
+    <button type="button" class="gallery-item" data-zoom-src="{{ img | mockup(d.mockup) }}" aria-label="{{ d | title(lang) }} — {{ loop.index }}/{{ d.gallery.length }}">
+      <img src="{{ img | mockup(d.mockup) }}" alt="" loading="lazy" decoding="async">
+    </button>
+    {%- endfor %}
+  </section>
+  {%- if d.photo_credits %}<p class="photo-credits">{{ d.photo_credits }}</p>{% endif %}
+  {%- endif %}
+
+  {%- if d | pick("info", lang) %}
+  <section class="project-info">
+    <h2 class="visually-hidden">{{ "info" | t(lang) }}</h2>
+    <div class="prose small">{{ d | pick("info", lang) | md | safe }}</div>
+  </section>
+  {%- endif %}
+
+  <nav class="prev-next" aria-label="{{ 'Mais projetos' if lang == 'pt' else 'More projects' }}">
+    {%- if entry.prev %}<a class="prev" href="{{ entry.prev.fileSlug | projectUrl(lang) }}"><small>← {{ "prev" | t(lang) }}</small> {{ entry.prev.data | title(lang) }}</a>{% else %}<span></span>{% endif %}
+    {%- if entry.next %}<a class="next" href="{{ entry.next.fileSlug | projectUrl(lang) }}"><small>{{ "next" | t(lang) }} →</small> {{ entry.next.data | title(lang) }}</a>{% endif %}
+  </nav>
+</article>
+
+<dialog class="lightbox" aria-label="{{ d | title(lang) }}">
+  <img alt="">
+  <button type="button" class="lb-prev" aria-label="{{ 'prev' | t(lang) }}">←</button>
+  <button type="button" class="lb-next" aria-label="{{ 'next' | t(lang) }}">→</button>
+  <button type="button" class="lb-close" aria-label="{{ 'close' | t(lang) }}">✕</button>
+</dialog>

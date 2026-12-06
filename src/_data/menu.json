@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "label_pt": "Projetos", "label_en": "Projects", "type": "projects", "area": "", "page": "", "url": "" },
+    { "label_pt": "Sobre", "label_en": "About", "type": "about", "area": "", "page": "", "url": "" },
+    { "label_pt": "Loja", "label_en": "Shop", "type": "shop", "area": "", "page": "", "url": "" }
+  ]
+}

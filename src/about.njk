@@ -1,0 +1,47 @@
+---
+pagination:
+  data: langs
+  size: 1
+  alias: lang
+permalink: "/{{ lang }}/{{ 'sobre' if lang == 'pt' else 'about' }}/"
+layout: base.njk
+section: about
+bodyClass: about-page
+eleventyComputed:
+  pageTitle: "{{ 'Sobre' if lang == 'pt' else 'About' }}"
+  altUrl: "{{ '/en/about/' if lang == 'pt' else '/pt/sobre/' }}"
+---
+<div class="about">
+  {%- if about.portrait %}
+  <figure class="about-portrait"><img src="{{ about.portrait }}" alt="Mafalda Miranda Jacinto"></figure>
+  {%- endif %}
+  <div>
+    <h1 class="page-title">{{ "about" | t(lang) }}</h1>
+    <div class="prose big">{{ about["bio_" + lang] | md | safe }}</div>
+
+    <h2 class="label">{{ "contact" | t(lang) }}</h2>
+    <p>{{ "contactLine" | t(lang) }}</p>
+    <div class="contact-row">
+    <ul class="contact-list">
+      <li><a href="mailto:{{ about.email }}">✉️ {{ about.email }}</a></li>
+    </ul>
+    {%- if about.links and about.links.length %}
+    <ul class="social-icons">
+      {%- for l in about.links %}<li><a href="{{ l.url }}" target="_blank" rel="noopener" title="{{ l.label }}{% if l.handle %} · {{ l.handle }}{% endif %}" aria-label="{{ l.label }}{% if l.handle %} {{ l.handle }}{% endif %}">{% set name = l.label %}{% include "social-icon.njk" %}</a></li>{% endfor %}
+    </ul>
+    {%- endif %}
+    </div>
+
+    {%- if about.press.length %}
+    <h2 class="label">{{ "press" | t(lang) }}</h2>
+    <ul class="contact-list">
+      {%- for p in about.press %}<li><a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.label }}</a></li>{% endfor %}
+    </ul>
+    {%- endif %}
+
+    <h2 class="label">{{ "work" | t(lang) }}</h2>
+    <p class="project-areas">
+      {%- for a in areaList %}<a class="chip" href="{{ a.id | areaUrl(lang) }}"><span aria-hidden="true">{{ a.emoji }}</span> {{ a[lang] }}</a>{% endfor %}
+    </p>
+  </div>
+</div>

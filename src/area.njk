@@ -1,0 +1,22 @@
+---
+pagination:
+  data: collections.areaPages
+  size: 1
+  alias: entry
+permalink: "/{{ entry.lang }}/area/{{ entry.area.slug[entry.lang] }}/"
+layout: base.njk
+section: work
+bodyClass: area-page
+eleventyComputed:
+  lang: "{{ entry.lang }}"
+  pageTitle: "{{ entry.area[entry.lang] }}"
+  altUrl: "/{{ 'en' if entry.lang == 'pt' else 'pt' }}/area/{{ entry.area.slug['en' if entry.lang == 'pt' else 'pt'] }}/"
+---
+{% set items = collections.projects | inArea(entry.area.id) %}
+<section class="intro">
+  <p class="crumbs"><a href="/{{ lang }}/{{ 'projetos' if lang == 'pt' else 'projects' }}/">← {{ "all" | t(lang) }}</a></p>
+  <h1 class="page-title"><span aria-hidden="true">{{ entry.area.emoji }}</span> {{ entry.area[lang] }}</h1>
+  <p class="count">{{ items.length }} {{ "projectsIn" | t(lang) }}</p>
+</section>
+{% set filters = false %}
+{% include "work.njk" %}
