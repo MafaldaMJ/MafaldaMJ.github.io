@@ -3,3 +3,4 @@ _site/
 .cache/
 originals/
 .DS_Store
+*.txt
