@@ -169,7 +169,26 @@ export default function (config) {
       "--cols": cols, "--cols-tablet": Math.min(cols, 3), "--cols-phone": ["1", "2"].includes(String(d.phone_columns)) ? d.phone_columns : 2,
       "--gallery-cols": gcols, "--gallery-cols-phone": Math.min(gcols, 2),
     };
-    return `${faces}:root { ${Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join(" ")} }`;
+    // ---------- Cursor (Design do site → Cursor)
+    const svgUrl = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    const smiley = (fill, mouth) => `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13.5" fill="${fill}" stroke="#000" stroke-width="2"/><ellipse cx="11.5" cy="12.5" rx="1.8" ry="2.6"/><ellipse cx="20.5" cy="12.5" rx="1.8" ry="2.6"/>${mouth}</svg>`;
+    const smile = `<path d="M9.5 18.5q6.5 6.5 13 0" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>`;
+    const grin = `<path d="M9 17.5h14q-1 7-7 7t-7-7z" fill="#000"/>`;
+    let cursorCss = "";
+    if (d.cursor === "smiley") {
+      cursorCss = `html, body { cursor: ${svgUrl(smiley("#ffe14d", smile))} 16 16, auto; }
+a, button, [role="button"], label, summary, .card, .gallery-item, .shop-details summary, .project-cover img, .duck { cursor: ${svgUrl(smiley(accent, grin))} 16 16, pointer; }`;
+    } else if (d.cursor === "emoji" && d.cursor_emoji) {
+      const e = String(d.cursor_emoji).replace(/[<>&"]/g, "").trim();
+      const emo = (size) => `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><text x="16" y="${size + 2}" font-size="${size}" text-anchor="middle">${e}</text></svg>`;
+      cursorCss = `html, body { cursor: ${svgUrl(emo(24))} 16 16, auto; }
+a, button, [role="button"], label, summary, .card, .gallery-item, .shop-details summary, .project-cover img, .duck { cursor: ${svgUrl(emo(28))} 16 16, pointer; }`;
+    } else if (d.cursor === "image" && d.cursor_image) {
+      // Own drawings (like the ones from Cargo): one for the page, another (optional) over links. Hotspot = top-left corner, as on Cargo.
+      cursorCss = `html, body { cursor: url("${d.cursor_image}"), auto; }
+a, button, [role="button"], label, summary, .card, .gallery-item, .shop-details summary, .project-cover img, .duck { cursor: url("${d.cursor_image_link || d.cursor_image}"), pointer; }`;
+    }
+    return `${faces}:root { ${Object.entries(vars).map(([k, v]) => `${k}: ${v};`).join(" ")} }\n${cursorCss}`;
   });
   config.addFilter("designClasses", (d = {}) => [
     d.card_tilt === false ? "no-tilt" : "",

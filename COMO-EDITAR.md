@@ -70,6 +70,7 @@ Em **Página inicial / Home** mudas:
 
 ## Design do site (cores, fontes, tamanhos, imagens)
 Em **Design do site** mudas, sem mexer em código:
+- **Cursor do rato**: normal, smiley 🙂 (fica vermelho e a rir em cima dos links), um emoji à escolha, ou os teus desenhos (agora: a cara triste do Cargo e a cara feliz em cima dos links; podes carregar outros, PNG pequeno com fundo transparente).
 - **Emojis**: o emoji ao lado do teu nome, o do filtro "Tudo" e o de "Colaborações". Os emojis de cada área (🔥 Performance, ✍️ Escrita…) mudam-se em **Áreas artísticas**.
 - **Cor principal**: escreve o código da cor, ex. `#e81717` (o vermelho de agora). Muda títulos, menus, botões, linhas e o efeito ao passar o rato.
 - **Fonte principal** (títulos e menus) e **fonte secundária** (texto): escolhe da lista, ou escolhe "A minha fonte" e carrega o ficheiro (.woff2, .woff, .otf ou .ttf) no campo logo abaixo.

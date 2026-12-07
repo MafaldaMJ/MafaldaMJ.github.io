@@ -23,5 +23,9 @@
   "gallery_columns": "3",
   "emoji_logo": "🕳️🦆",
   "emoji_all": "✨",
-  "emoji_collab": "🤝"
+  "emoji_collab": "🤝",
+  "cursor": "image",
+  "cursor_emoji": "🙂",
+  "cursor_image": "/assets/media/cursor/cursor.png",
+  "cursor_image_link": "/assets/media/cursor/cursor-link.png"
 }

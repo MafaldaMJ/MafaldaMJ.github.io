@@ -499,6 +499,28 @@ content:
     type: file
     path: src/_data/design.json
     fields:
+      - name: cursor
+        label: Cursor do rato
+        description: "No computador (nos telemóveis não há cursor)."
+        type: select
+        options:
+          values:
+            - { value: normal, label: "Normal (seta)" }
+            - { value: smiley, label: "Smiley 🙂 (fica vermelho em cima dos links)" }
+            - { value: emoji, label: "Um emoji à escolha" }
+            - { value: image, label: "Os meus desenhos (as caras do Cargo)" }
+      - name: cursor_emoji
+        label: Emoji do cursor (se escolheste "Um emoji à escolha")
+        description: "Ex. 🙂 🦆 🔥 ✨"
+        type: string
+      - name: cursor_image
+        label: Desenho do cursor (normal)
+        description: "PNG pequeno com fundo transparente, idealmente 32 a 48 px (máximo 128×128). Atual: a cara triste."
+        type: image
+      - name: cursor_image_link
+        label: Desenho do cursor em cima dos links
+        description: "Atual: a cara feliz. Se ficar vazio, usa o desenho normal."
+        type: image
       - name: emoji_logo
         label: Emoji ao lado do nome (no topo)
         description: "Atual 🕳️🦆 — podes pôr um, vários ou deixar vazio. Os emojis das áreas mudam-se em \"Áreas artísticas\"."
