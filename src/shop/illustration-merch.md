@@ -1,9 +1,15 @@
 ---
 title: Illustration merch
 title_pt: Merch de ilustração
-kind_en: Tote bags & notebooks
 kind_pt: Sacos e cadernos
-price: 5 €
+kind_en: Tote bags & notebooks
+prices:
+  - label: Sacos
+    price: 7€
+  - label: Cadernos
+    price: 5€
+order: 3
+hidden: false
 cover: /assets/media/illustration-merch/2_saco_bitch2-min.jpg
 gallery:
   - /assets/media/illustration-merch/2_saco_bitch2-min.jpg
@@ -19,15 +25,13 @@ gallery:
   - /assets/media/illustration-merch/notebook_true-love-min.jpg
   - /assets/media/illustration-merch/notebook_spary-min.jpg
   - /assets/media/illustration-merch/notebook_hand-min.jpg
-body_en: |-
-  Tote bags and notebooks, made in collaboration with Trust Collective.
-
-  You can also order from info@trust-colective.org.
 body_pt: |-
   Sacos de pano e cadernos, feitos em colaboração com o Trust Collective.
 
   Também podes encomendar através de info@trust-colective.org.
+body_en: |-
+  Tote bags and notebooks, made in collaboration with Trust Collective.
+
+  You can also order from info@trust-colective.org.
 review: Translation to PT drafted by Claude — please review
-order: 3
-prices: []
 ---
