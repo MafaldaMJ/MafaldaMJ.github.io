@@ -7,7 +7,7 @@ areas:
   - design
 collab: true
 shop: false
-hidden: false
+hidden: true
 role_en: Designer
 role_pt: Designer
 cover: /assets/media/Cerejas/FAVORITO_b0c3ff3x-100-ezgif.com-resize.gif
