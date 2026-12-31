@@ -10,7 +10,7 @@ shop: false
 hidden: false
 role_en: Designer
 role_pt: Designer
-cover: /assets/media/FAVORITO@3x-100.jpg
+cover: /assets/media/Cerejas/FAVORITO_b0c3ff3x-100-ezgif.com-resize.gif
 cover_hover: /assets/media/Cerejas/FAVORITO_b0c3ff3x-100-ezgif.com-resize.gif
 mockup: none
 gallery:
